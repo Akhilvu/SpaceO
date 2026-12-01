@@ -165,6 +165,9 @@ body{background:var(--bg);color:var(--ink);font-family:'Manrope',sans-serif;-web
 /* ─ CURSOR CARDS ─ */
 .cc{background:rgba(255,255,255,0.65);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.88);border-radius:20px;padding:26px;position:relative;overflow:hidden;transition:all 0.32s cubic-bezier(0.16,1,0.3,1);cursor:default;box-shadow:0 4px 20px rgba(0,0,0,0.05),inset 0 1px 0 rgba(255,255,255,0.98)}
 .cc:hover{transform:translateY(-7px);box-shadow:0 24px 56px rgba(0,0,0,0.1);border-color:rgba(255,255,255,0.98);background:rgba(255,255,255,0.82)}
+.cc-go{position:absolute;right:14px;bottom:14px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,132,255,0.10);color:#0a84ff;border:1px solid rgba(10,132,255,0.28);text-decoration:none;transition:all .25s cubic-bezier(0.16,1,0.3,1);z-index:2}
+.cc-go:hover{background:#0a84ff;color:#fff;transform:translate(2px,-2px) scale(1.08);box-shadow:0 8px 20px rgba(10,132,255,0.35)}
+.cc-go:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
 .cc-stripe{position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 20px 20px;opacity:0;transition:opacity 0.3s}
 .cc:hover .cc-stripe{opacity:1}
 .cc-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.82);box-shadow:0 2px 10px rgba(0,0,0,0.06)}
@@ -460,7 +463,7 @@ function Hero(){
 
 /* ── CURSOR CARDS ───────────────────────────────────────────── */
 const CC_DATA=[
-  {icon:"🖥️",title:"IT Asset Management",sub:"Devices, QR labels & ticketing",c:"#0a84ff",bg:"rgba(10,132,255,0.09)",badge:"Live",bClass:"badge-live"},
+  {icon:"🖥️",title:"IT Asset Management",sub:"Devices, QR labels & ticketing",c:"#0a84ff",bg:"rgba(10,132,255,0.09)",badge:"Live",bClass:"badge-live",link:"SpaceO_Asset_Management.html"},
   {icon:"💬",title:"Patient Feedback & CQI",sub:"Surveys, CQI scores & NABH",c:"#30d158",bg:"rgba(48,209,88,0.09)",badge:"Coming",bClass:"badge-soon"},
   {icon:"🔢",title:"Queue Management",sub:"Tokens, boards & wait-time AI",c:"#ff9f0a",bg:"rgba(255,159,10,0.09)",badge:"Coming",bClass:"badge-soon"},
   {icon:"⚠️",title:"Incident Management",sub:"CAPA, RCA & audit trails",c:"#ff453a",bg:"rgba(255,69,58,0.09)",badge:"Coming",bClass:"badge-soon"},
@@ -492,6 +495,11 @@ function CursorCards(){
                 </div>
                 <div style={{fontFamily:"'Manrope',sans-serif",fontSize:14,fontWeight:800,color:"#0c0c0e",marginBottom:5,letterSpacing:"-0.3px"}}>{c.title}</div>
                 <div style={{fontFamily:"'Manrope',sans-serif",fontSize:12,fontWeight:500,color:"#68686e",lineHeight:1.5}}>{c.sub}</div>
+                {c.link&&(
+                  <a href={c.link} target="_blank" rel="noopener" className="cc-go" aria-label={"Visit "+c.title+" site"} title={"Visit "+c.title}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
+                  </a>
+                )}
               </div>
             </Sr>
           ))}
