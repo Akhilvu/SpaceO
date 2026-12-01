@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — AIMS IT Asset Registry</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+:root{
+  --accent:#0071e3;
+  --accent2:#34aadc;
+  --green:#34c759;
+  --red:#ff3b30;
+  --ink:#1d1d1f;
+  --ink2:#424245;
+  --ink3:#6e6e73;
+  --white:#ffffff;
+  --glass-bg:rgba(255,255,255,0.65);
+  --glass-border:rgba(255,255,255,0.8);
+  --glass-shadow:0 8px 60px rgba(0,0,0,0.12),0 2px 12px rgba(0,0,0,0.08);
+}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Inter',sans-serif;
+  background:#e8f0fe;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+
+/* ── Animated gradient background ── */
+.bg{
+  position:fixed;inset:0;z-index:0;
+  background:linear-gradient(135deg,#e0f0ff 0%,#f0f7ff 25%,#e8f5f0 50%,#f5f0ff 75%,#e0f0ff 100%);
+  background-size:400% 400%;
+  animation:gradShift 12s ease infinite;
+}
+@keyframes gradShift{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* Orbs */
+.orb{position:fixed;border-radius:50%;filter:blur(80px);opacity:0.55;pointer-events:none;z-index:0}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(0,113,227,0.35),transparent 70%);top:-150px;left:-150px;animation:float1 8s ease-in-out infinite}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(52,170,220,0.3),transparent 70%);bottom:-100px;right:-100px;animation:float2 10s ease-in-out infinite}
+.orb3{width:400px;height:400px;background:radial-gradient(circle,rgba(52,199,89,0.2),transparent 70%);bottom:100px;left:100px;animation:float3 7s ease-in-out infinite}
+.orb4{width:300px;height:300px;background:radial-gradient(circle,rgba(175,82,222,0.15),transparent 70%);top:100px;right:200px;animation:float1 9s ease-in-out infinite reverse}
+@keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,20px)}}
+@keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(-20px,30px)}}
+@keyframes float3{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-20px)}}
+
+/* Noise texture overlay */
+.noise{
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ── Main layout ── */
+.page{
+  position:relative;z-index:1;
+  width:100%;max-width:440px;
+  padding:24px;
+  animation:pageIn 0.6s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+@keyframes pageIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Glass card ── */
+.card{
+  background:var(--glass-bg);
+  backdrop-filter:saturate(200%) blur(40px);
+  -webkit-backdrop-filter:saturate(200%) blur(40px);
+  border:1px solid var(--glass-border);
+  border-radius:28px;
+  box-shadow:var(--glass-shadow);
+  padding:44px 40px 40px;
+  position:relative;
+  overflow:hidden;
+}
+/* Shine line at top */
+.card::before{
+  content:'';position:absolute;top:0;left:20%;right:20%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.9),transparent);
+}
+
+/* ── Header ── */
+.card-header{text-align:center;margin-bottom:36px}
+.logo-wrap{
+  width:56px;height:56px;
+  background:linear-gradient(145deg,#0071e3,#34aadc);
+  border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;
+  box-shadow:0 4px 20px rgba(0,113,227,0.4);
+  position:relative;
+}
+.logo-wrap::after{
+  content:'';position:absolute;inset:1px;
+  border-radius:15px;
+  border:1px solid rgba(255,255,255,0.3);
+  pointer-events:none;
+}
+.logo-wrap svg{color:white}
+.card-title{font-size:24px;font-weight:700;color:var(--ink);letter-spacing:-0.8px;margin-bottom:6px}
+.card-sub{font-size:14px;font-weight:400;color:var(--ink3);letter-spacing:-0.1px;line-height:1.5}
+.card-sub strong{color:var(--ink2);font-weight:500}
+
+/* ── Form ── */
+.form{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:12px;font-weight:500;color:var(--ink2);letter-spacing:0.1px}
+.field-wrap{position:relative}
+.field-icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--ink3);pointer-events:none;transition:color 0.2s;
+}
+.field-input{
+  width:100%;
+  background:rgba(255,255,255,0.6);
+  border:1.5px solid rgba(0,0,0,0.1);
+  border-radius:14px;
+  padding:13px 14px 13px 42px;
+  font-family:'Inter',sans-serif;
+  font-size:15px;font-weight:400;
+  color:var(--ink);
+  outline:none;
+  transition:all 0.2s;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.field-input::placeholder{color:rgba(0,0,0,0.25);font-weight:300}
+.field-input:focus{
+  background:rgba(255,255,255,0.85);
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px rgba(0,113,227,0.12);
+}
+.field-input:focus + .field-icon,
+.field-wrap:focus-within .field-icon{color:var(--accent)}
+
+/* Password toggle */
+.pwd-toggle{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;color:var(--ink3);
+  padding:4px;transition:color 0.2s;
+}
+.pwd-toggle:hover{color:var(--ink)}
+
+/* ── Options row ── */
+.options-row{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+.remember{display:flex;align-items:center;gap:8px;cursor:pointer}
+.remember input[type=checkbox]{
+  width:16px;height:16px;
+  accent-color:var(--accent);
+  cursor:pointer;
+}
+.remember span{font-size:13px;color:var(--ink3);font-weight:400}
+.forgot{font-size:13px;color:var(--accent);text-decoration:none;font-weight:500;transition:opacity 0.2s}
+.forgot:hover{opacity:0.7}
+
+/* ── Error message ── */
+.error-msg{
+  display:none;
+  background:rgba(255,59,48,0.08);
+  border:1px solid rgba(255,59,48,0.2);
+  border-radius:10px;
+  padding:11px 14px;
+  font-size:13px;
+  color:var(--red);
+  font-weight:500;
+  text-align:center;
+  align-items:center;
+  gap:8px;
+}
+.error-msg.show{display:flex}
+
+/* ── Submit button ── */
+.btn-signin{
+  width:100%;
+  padding:15px;
+  background:var(--accent);
+  color:white;
+  border:none;
+  border-radius:14px;
+  font-family:'Inter',sans-serif;
+  font-size:16px;font-weight:600;
+  letter-spacing:-0.3px;
+  cursor:pointer;
+  transition:all 0.25s;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 4px 20px rgba(0,113,227,0.4);
+  margin-top:4px;
+}
+.btn-signin::before{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+  transition:left 0.5s;
+}
+.btn-signin:hover{background:#0077ed;transform:translateY(-1px);box-shadow:0 8px 28px rgba(0,113,227,0.45)}
+.btn-signin:hover::before{left:100%}
+.btn-signin:active{transform:translateY(0)}
+.btn-signin:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+
+/* Loading spinner inside button */
+.btn-inner{display:flex;align-items:center;justify-content:center;gap:10px}
+.spinner{
+  width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);
+  border-top-color:white;border-radius:50%;
+  animation:spin 0.7s linear infinite;display:none;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-signin.loading .btn-text{display:none}
+.btn-signin.loading .spinner{display:block}
+
+/* ── Footer ── */
+.card-footer{
+  text-align:center;margin-top:24px;
+  font-size:12px;color:var(--ink3);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.card-footer svg{color:var(--ink3);flex-shrink:0}
+.back-link{
+  display:block;text-align:center;margin-top:16px;
+  font-size:13px;color:var(--ink3);text-decoration:none;
+  transition:color 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.back-link:hover{color:var(--accent)}
+
+/* ── Success state ── */
+.success-overlay{
+  position:absolute;inset:0;border-radius:28px;
+  background:var(--glass-bg);
+  backdrop-filter:blur(20px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;opacity:0;pointer-events:none;transition:opacity 0.4s;z-index:10;
+}
+.success-overlay.show{opacity:1;pointer-events:all}
+.success-icon{
+  width:64px;height:64px;background:linear-gradient(145deg,#34c759,#30d158);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(52,199,89,0.4);
+  animation:popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.success-title{font-size:18px;font-weight:600;color:var(--ink);letter-spacing:-0.5px}
+.success-sub{font-size:14px;color:var(--ink3);font-weight:300}
+
+/* ── Bottom branding ── */
+.bottom-brand{
+  text-align:center;margin-top:20px;
+  font-size:12px;color:rgba(0,0,0,0.3);
+  letter-spacing:0.1px;
+  animation:pageIn 0.6s 0.2s cubic-bezier(0.4,0,0.2,1) both;
+}
+.bottom-brand strong{color:rgba(0,0,0,0.45);font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="orb orb4"></div>
+<div class="noise"></div>
+
+<div class="page">
+
+  <!-- Glass card -->
+  <div class="card">
+
+    <!-- Success overlay -->
+    <div class="success-overlay" id="success">
+      <div class="success-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="success-title">Welcome back!</div>
+      <div class="success-sub" id="success-name">Redirecting to dashboard...</div>
+    </div>
+
+    <!-- Header -->
+    <div class="card-header">
+      <div class="logo-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <div class="card-title">Sign in</div>
+      <div class="card-sub">
+        <strong>AIMS IT Asset Registry</strong><br>
+        Avitis Institute of Medical Sciences
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form class="form" id="login-form" onsubmit="handleLogin(event)">
+
+      <!-- Username -->
+      <div class="field">
+        <label class="field-label">Username</label>
+        <div class="field-wrap">
+          <input type="text" class="field-input" id="username" placeholder="Enter your username" autocomplete="username" required/>
+          <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="field">
+        <label class="field-label">Password</label>
+        <div class="field-wrap">
+          <input type="password" class="field-input" id="password" placeholder="Enter your password" autocomplete="current-password" required/>
+          <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <button type="button" class="pwd-toggle" id="pwd-toggle" onclick="togglePwd()" tabindex="-1">
+            <svg id="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="options-row">
+        <label class="remember">
+          <input type="checkbox" id="remember"/>
+          <span>Remember me</span>
+        </label>
+        <a href="#" class="forgot">Forgot password?</a>
+      </div>
+
+      <!-- Error -->
+      <div class="error-msg" id="error-msg">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span id="error-text">Invalid username or password.</span>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn-signin" id="btn-signin">
+        <div class="btn-inner">
+          <span class="btn-text">Sign In</span>
+          <div class="spinner"></div>
+        </div>
+      </button>
+
+    </form>
+
+    <!-- Card footer -->
+    <div class="card-footer">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      Secured · Internal use only
+    </div>
+
+  </div>
+
+  <!-- Back to home -->
+  <a href="/index.html" class="back-link">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+    Back to home
+  </a>
+
+  <!-- Bottom branding -->
+  <div class="bottom-brand">
+    <strong>Avitis Institute of Medical Sciences</strong> · Nemmara, Palakkad
+  </div>
+
+</div>
+
+<script>
+ const API = window.location.origin;
+
+function togglePwd() {
+  const inp = document.getElementById('password');
+  const ico = document.getElementById('eye-icon');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  ico.innerHTML = show
+    ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`
+    : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  document.getElementById('error-text').textContent = msg;
+  el.classList.add('show');
+  // Shake animation
+  const card = document.querySelector('.card');
+  card.style.animation = 'shake 0.4s ease';
+  setTimeout(() => card.style.animation = '', 400);
+}
+
+function hideError() {
+  document.getElementById('error-msg').classList.remove('show');
+}
+
+// Add shake keyframes dynamically
+const style = document.createElement('style');
+style.textContent = `@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}`;
+document.head.appendChild(style);
+
+async function handleLogin(e) {
+  e.preventDefault();
+  hideError();
+
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const remember = document.getElementById('remember').checked;
+
+  if (!username || !password) { showError('Please enter both username and password.'); return; }
+
+  const btn = document.getElementById('btn-signin');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(`${API}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      showError(data.error || 'Invalid username or password.');
+      return;
+    }
+
+    // Save session
+    const storage = remember ? localStorage : sessionStorage;
+    storage.setItem('aims_user', JSON.stringify(data.user));
+    storage.setItem('aims_token', data.token);
+
+    // Show success overlay
+    // Route based on user_type
+const ut = data.user.user_type || data.user.role;
+const dest = (ut==='end_user' || ut==='hod') ? '/my-tickets.html' : '/dashboard.html';
+    document.getElementById('success-name').textContent = `Welcome, ${data.user.name}!`;
+    document.getElementById('success').classList.add('show');
+
+    // Redirect after animation
+    setTimeout(() => { window.location.replace(dest); }, 1600);
+
+  } catch(err) {
+    showError('Cannot connect to server. Make sure Node.js is running.');
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+// Clear error on typing
+document.getElementById('username').addEventListener('input', hideError);
+document.getElementById('password').addEventListener('input', hideError);
+
+// Check if already logged in — verify token with server first
+window.addEventListener('load', async () => {
+  const token = localStorage.getItem('aims_token') || sessionStorage.getItem('aims_token');
+  const user  = JSON.parse(localStorage.getItem('aims_user') || sessionStorage.getItem('aims_user') || 'null');
+  if (!token || !user) return; // not logged in, show the form
+
+  try {
+    // Verify the token is still valid
+    const res = await fetch(`${API}/api/auth/me`, {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (res.ok) {
+      const freshData = await res.json();
+      // Update stored user with fresh data (ensures pages field is current)
+      const storage = localStorage.getItem('aims_token') ? localStorage : sessionStorage;
+      storage.setItem('aims_user', JSON.stringify(freshData.user));
+      window.location.replace('/dashboard.html');
+    } else {
+      // Token expired or invalid — clear storage and show the login form
+      ['aims_user','aims_token'].forEach(k => {
+        localStorage.removeItem(k);
+        sessionStorage.removeItem(k);
+      });
+    }
+  } catch(e) {
+    // Server unreachable — clear and show form
+    ['aims_user','aims_token'].forEach(k => {
+      localStorage.removeItem(k);
+      sessionStorage.removeItem(k);
+    });
+  }
+});
+</script>
+</body>
+</html>
